@@ -14,4 +14,5 @@ const showActionBar = computed(() => route.path !== '/contact')
   </main>
   <SiteFooter :class="{ 'site-footer--action-bar': showActionBar }" :inert="menuOpen || undefined" />
   <MobileActionBar v-if="showActionBar" v-show="!menuOpen" />
+  <GlossarySheet />
 </template>

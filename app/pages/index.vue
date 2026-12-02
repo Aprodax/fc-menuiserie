@@ -37,7 +37,7 @@ useSeoMeta({
             </a>
           </div>
         </div>
-        <ShutterDrawing class="hero__drawing" />
+        <ShutterDrawing class="hero__drawing" annotated />
       </div>
     </section>
 

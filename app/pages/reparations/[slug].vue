@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { business, telHref } from '#shared/business'
+import { splitWithTerms } from '#shared/glossary'
 import { findService, services } from '#shared/services'
 
 // Une URL inconnue (/reparations/n-importe-quoi) renvoie directement une 404.
@@ -11,6 +12,12 @@ const route = useRoute()
 const service = findService(String(route.params.slug))! // existence garantie par validate
 const { city } = business.address
 const others = services.filter(s => s.slug !== service.slug)
+// Chaque mot du métier n'est souligné qu'une fois par page, à sa première apparition.
+const seen = new Set<string>()
+const introText = splitWithTerms(service.intro, service.slug, seen)
+const problemTexts = service.problems.map(p => splitWithTerms(p, service.slug, seen))
+const repairTexts = service.repairs.map(r => splitWithTerms(r, service.slug, seen))
+const hasTerms = seen.size > 0
 
 useSeoMeta({
   title: `${service.keyword} à ${city}`,
@@ -43,7 +50,11 @@ useSchemaOrg([
         <div class="detail-hero__body">
           <ServicePicto :name="service.picto" class="detail-hero__picto" />
           <h1 id="service-title">{{ service.keyword }}</h1>
-          <p class="lead">{{ service.intro }}</p>
+          <p class="lead"><GlossaryText :segments="introText" /></p>
+          <p v-if="hasTerms" class="glossary-hint">
+            <Icon name="lucide:circle-help" aria-hidden="true" />
+            Touchez les mots soulignés pour voir à quoi ils correspondent.
+          </p>
           <!-- Sur mobile, la barre d'action du bas suffit. -->
           <div class="detail-hero__actions">
             <NuxtLink :to="{ path: '/contact', query: { projet: service.slug } }" class="btn btn--primary">
@@ -63,18 +74,18 @@ useSchemaOrg([
         <div>
           <h2 id="problems-title" class="section-title">Pannes courantes</h2>
           <ul role="list" class="list">
-            <li v-for="p in service.problems" :key="p">
+            <li v-for="(p, i) in service.problems" :key="p">
               <Icon name="lucide:circle-alert" class="list__icon list__icon--problem" aria-hidden="true" />
-              <span>{{ p }}</span>
+              <span><GlossaryText :segments="problemTexts[i]!" /></span>
             </li>
           </ul>
         </div>
         <div>
           <h2 id="repairs-title" class="section-title">Ce que nous faisons</h2>
           <ul role="list" class="list">
-            <li v-for="r in service.repairs" :key="r">
+            <li v-for="(r, i) in service.repairs" :key="r">
               <Icon name="lucide:check" class="list__icon" aria-hidden="true" />
-              <span>{{ r }}</span>
+              <span><GlossaryText :segments="repairTexts[i]!" /></span>
             </li>
           </ul>
         </div>
@@ -102,6 +113,8 @@ useSchemaOrg([
 .detail-hero__body { display: grid; gap: 20px; justify-items: start; max-width: 46rem; margin-top: clamp(16px, 3vw, 40px); }
 .detail-hero__picto { width: 56px; height: 56px; }
 .detail-hero__actions { display: none; }
+.glossary-hint { display: flex; align-items: center; gap: 8px; font-size: var(--fs-small); color: var(--c-ink-2); }
+.glossary-hint svg { width: 18px; height: 18px; flex: none; color: var(--c-accent); }
 
 .columns { display: grid; gap: 48px; }
 

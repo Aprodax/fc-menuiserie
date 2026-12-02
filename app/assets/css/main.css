@@ -277,3 +277,15 @@ button { cursor: pointer; }
     scroll-behavior: auto !important;
   }
 }
+
+/* ==========================================================================
+   Schémas : pièce mise en évidence (glossaire)
+   ========================================================================== */
+.dg .is-active .f, .dg .f.is-active { fill: var(--c-accent) !important; }
+.dg .is-active .s, .dg .s.is-active { stroke: var(--c-accent) !important; stroke-width: 4 !important; }
+/* Anneau autour des petites pièces (cylindre, gâche…), pour les repérer d'un coup d'œil. */
+.dg .spot { fill: none; stroke: var(--c-accent); stroke-width: 2.5; }
+@media (prefers-reduced-motion: no-preference) {
+  .dg .is-active, .dg .f.is-active { animation: part-pulse 1.8s ease-in-out infinite; }
+}
+@keyframes part-pulse { 50% { opacity: 0.55; } }
