@@ -14,7 +14,7 @@ useSeoMeta({
   // Sur l'accueil, le titre complet est écrit à la main (pas de « · nom du site » ajouté).
   title: `${business.activity} à ${city} · ${business.name}`,
   titleTemplate: '%s',
-  description: `Baie qui coince, volet roulant bloqué, serrure cassée, vitre fêlée : ${business.name} répare vos menuiseries aluminium à ${city} et alentours. ${business.phone.display}.`,
+  description: `Baie qui coince, volet roulant bloqué, serrure cassée, vitre fêlée : ${business.name} répare vos menuiseries aluminium à ${business.serviceArea.label}. ${business.phone.display}.`,
 })
 </script>
 

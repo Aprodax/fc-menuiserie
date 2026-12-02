@@ -47,7 +47,7 @@ export const services: Service[] = [
     title: 'Volets roulants',
     keyword: 'Dépannage de volet roulant',
     picto: 'shutter',
-    excerpt: 'Bloqué, coincé de travers ou moteur en panne.',
+    excerpt: 'Bloqué, coincé de travers, moteur en panne ou à motoriser.',
     intro: 'Un volet roulant bloqué empêche d’ouvrir ou de fermer la maison. Nous trouvons la cause, moteur, lames ou sangle, et remettons le volet en service.',
     problems: [
       'Le volet ne monte ou ne descend plus',
@@ -60,6 +60,7 @@ export const services: Service[] = [
       'Remplacement des lames abîmées',
       'Remplacement de sangle, de treuil ou de manivelle',
       'Réglage des fins de course et des télécommandes',
+      'Motorisation d’un volet manuel (filaire, radio ou solaire)',
     ],
   },
   {

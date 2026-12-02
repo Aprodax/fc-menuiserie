@@ -3,7 +3,7 @@ import { business, fullAddress, mailHref, mapsHref, telHref } from '#shared/busi
 
 useSeoMeta({
   title: `Contact et demande d’intervention · ${business.address.city}`,
-  description: `Une menuiserie aluminium en panne ? Appelez ${business.name} au ${business.phone.display} ou décrivez la panne en ligne. ${business.address.city} et alentours.`,
+  description: `Une menuiserie aluminium en panne ? Appelez ${business.name} au ${business.phone.display} ou décrivez la panne en ligne. ${business.serviceArea.label}.`,
 })
 </script>
 
@@ -55,8 +55,7 @@ useSeoMeta({
         <div class="detail">
           <h2 class="contact__label">Zone d’intervention</h2>
           <p class="muted">
-            {{ business.address.city }} et {{ business.serviceArea.radiusKm }} km alentour :
-            {{ business.serviceArea.towns.slice(1).join(', ') }}…
+            {{ business.serviceArea.label }} : {{ business.serviceArea.towns.join(', ') }}…
           </p>
         </div>
       </aside>

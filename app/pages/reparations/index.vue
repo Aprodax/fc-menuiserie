@@ -6,7 +6,7 @@ const { city } = business.address
 
 useSeoMeta({
   title: `Réparation de menuiseries aluminium à ${city}`,
-  description: `Baies coulissantes, volets roulants, fenêtres, portes, vitrages et portails aluminium : dépannage et réparation à ${city} et dans un rayon de ${business.serviceArea.radiusKm} km.`,
+  description: `Baies coulissantes, volets roulants, fenêtres, portes, vitrages et portails aluminium : dépannage et réparation à ${business.serviceArea.label}.`,
 })
 </script>
 
@@ -14,7 +14,7 @@ useSeoMeta({
   <div>
     <PageIntro
       title="Nos réparations"
-      :lead="`Nous dépannons et réparons les menuiseries aluminium, à ${city} et dans un rayon de ${business.serviceArea.radiusKm} km.`"
+      :lead="`Nous dépannons et réparons les menuiseries aluminium, à ${business.serviceArea.label}.`"
       :crumbs="[{ label: 'Accueil', to: '/' }, { label: 'Réparations', to: '/reparations' }]"
     />
 

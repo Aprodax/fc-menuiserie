@@ -10,7 +10,7 @@ const year = new Date().getFullYear()
       <div class="site-footer__brand">
         <p class="site-footer__name">{{ business.name }}</p>
         <p class="site-footer__muted">
-          {{ business.activity }} à {{ business.address.city }} et dans un rayon de {{ business.serviceArea.radiusKm }} km.
+          {{ business.activity }} à {{ business.serviceArea.label }}.
         </p>
       </div>
 

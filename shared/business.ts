@@ -19,8 +19,8 @@ export const business = {
   url: 'https://fc-menuiserie.fly.dev',
 
   /** `display` est affiché ; `e164` sert aux liens tel: (un clic sur mobile propose l'appel). */
-  phone: { display: '06 11 77 21 70', e164: '+33611772170' },
-  email: 'contact@menuiserie-exemple.fr',
+  phone: { display: '06 86 01 43 03', e164: '+33686014303' },
+  email: 'fcexpertmenuiserie@gmail.com',
   /** Délai de rappel promis après une demande en ligne : ne promets que ce qui est tenable. */
   responseDelay: 'sous 48 heures ouvrées',
 
@@ -35,17 +35,16 @@ export const business = {
 
   /** Texte affiché sur le site. */
   hours: [
-    { days: 'Lundi – vendredi', time: '8 h – 12 h · 13 h 30 – 18 h' },
-    { days: 'Samedi', time: 'Sur rendez-vous' },
+    { days: 'Lundi – dimanche', time: '7 h – 19 h' },
   ],
   /** Même chose au format schema.org, pour Google. */
   openingHours: [
-    { dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '08:00', closes: '12:00' },
-    { dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '13:30', closes: '18:00' },
+    { dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '07:00', closes: '19:00' },
   ],
 
   serviceArea: {
-    radiusKm: 30,
+    /** Formulation affichée partout (« … à Bordeaux et région Aquitaine »). */
+    label: 'Bordeaux et région Aquitaine',
     towns: [
       'Bordeaux', 'Mérignac', 'Pessac', 'Talence', 'Bègles', 'Villenave-d’Ornon',
       'Le Bouscat', 'Bruges', 'Eysines', 'Lormont', 'Cenon', 'Floirac', 'Gradignan',

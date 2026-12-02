@@ -14,7 +14,7 @@ const others = services.filter(s => s.slug !== service.slug)
 
 useSeoMeta({
   title: `${service.keyword} à ${city}`,
-  description: `${service.excerpt} ${business.name} répare vos menuiseries aluminium à ${city} et alentours. ${business.phone.display}.`,
+  description: `${service.excerpt} ${business.name} répare vos menuiseries aluminium à ${business.serviceArea.label}. ${business.phone.display}.`,
 })
 
 useSchemaOrg([
