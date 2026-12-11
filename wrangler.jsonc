@@ -15,9 +15,6 @@
     { "pattern": "fcexpert-menuiserie.fr", "custom_domain": true },
     { "pattern": "www.fcexpert-menuiserie.fr", "custom_domain": true }
   ]
-  // Secrets à définir une fois (jamais dans ce fichier) :
+  // Secret à définir une fois (jamais dans ce fichier) :
   //   npx wrangler secret put NUXT_BREVO_API_KEY
-  // Une fois le domaine validé dans Brevo :
-  //   npx wrangler secret put NUXT_CONTACT_FROM_EMAIL   (ex. contact@fcexpert-menuiserie.fr)
-  //   npx wrangler secret put NUXT_SEND_CLIENT_CONFIRMATION   (valeur : true)
 }

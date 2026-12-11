@@ -57,13 +57,13 @@ Principes : le contenu vit dans `shared/` (données typées, pas dans les compos
 `POST /api/contact` : JSON du site uniquement (origine vérifiée, 16 Ko max), pot de miel, limite de débit par IP, validation zod (`shared/contact.ts`), commune vérifiée dans la liste officielle de l'Aquitaine (`shared/data/communes-aquitaine.json`, régénérée par `pnpm communes`), puis deux e-mails via l'API **Brevo** (`server/utils/mailer.ts`, société française, données en Europe) :
 
 1. **à l'entreprise** (`NUXT_CONTACT_TO`, par défaut l'e-mail de `business.ts`) : toute la demande ; « Répondre » écrit au client ;
-2. **au client**, s'il a donné son e-mail : accusé de réception (`server/utils/contact-mails.ts`), sans reprendre son message libre pour que le formulaire ne puisse pas servir à envoyer du spam. **Désactivé tant que le domaine n'est pas validé dans Brevo** (`NUXT_SEND_CLIENT_CONFIRMATION=true` ensuite) : envoyés depuis une adresse Gmail, ces e-mails finiraient en spam.
+2. **au client**, s'il a donné son e-mail : accusé de réception (`server/utils/contact-mails.ts`), sans reprendre son message libre pour que le formulaire ne puisse pas servir à envoyer du spam. Envoyé depuis contact@fcexpert-menuiserie.fr, domaine authentifié dans Brevo (DKIM, DMARC) ; « Répondre » écrit à l'entreprise.
 
 | Secret Cloudflare | Rôle |
 |---|---|
 | `NUXT_BREVO_API_KEY` | clé API Brevo (obligatoire) |
-| `NUXT_CONTACT_FROM_EMAIL` | expéditeur vérifié dans Brevo (par défaut l'e-mail de `business.ts`) |
-| `NUXT_SEND_CLIENT_CONFIRMATION` | `true` une fois le domaine validé |
+| `NUXT_CONTACT_FROM_EMAIL` | expéditeur (par défaut contact@fcexpert-menuiserie.fr, domaine authentifié dans Brevo) |
+| `NUXT_SEND_CLIENT_CONFIRMATION` | `false` pour couper l'accusé de réception (activé par défaut) |
 | `NUXT_CONTACT_TO` | facultatif : autre adresse de réception |
 
 En local sans clé, les deux e-mails sont écrits dans `.data/mails/` (HTML + texte).

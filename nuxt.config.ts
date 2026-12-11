@@ -79,20 +79,18 @@ export default defineNuxtConfig({
   },
 
   /**
-   * Envoi des e-mails par l'API Brevo (secrets Cloudflare, jamais dans le code) :
-   * - NUXT_BREVO_API_KEY : clé API Brevo (obligatoire) ;
-   * - NUXT_CONTACT_TO : qui reçoit les demandes (par défaut l'e-mail de business.ts) ;
-   * - NUXT_CONTACT_FROM_EMAIL / NUXT_CONTACT_FROM_NAME : expéditeur, vérifié dans Brevo ;
-   * - NUXT_SEND_CLIENT_CONFIRMATION=true : envoyer l'accusé de réception au client. À activer
-   *   une fois le nom de domaine validé dans Brevo : depuis une adresse Gmail, ces e-mails
-   *   finiraient le plus souvent dans les spams.
+   * Envoi des e-mails par l'API Brevo. Seule la clé est secrète (secret Cloudflare
+   * NUXT_BREVO_API_KEY, jamais dans le code). Le reste se surcharge si besoin par
+   * NUXT_CONTACT_TO, NUXT_CONTACT_FROM_EMAIL, NUXT_CONTACT_FROM_NAME, NUXT_SEND_CLIENT_CONFIRMATION.
+   * L'expéditeur est sur le domaine authentifié dans Brevo (DKIM, DMARC) : sans ça, les
+   * accusés de réception aux clients finiraient le plus souvent dans les spams.
    */
   runtimeConfig: {
     brevoApiKey: '',
     contactTo: business.email,
-    contactFromEmail: business.email,
+    contactFromEmail: 'contact@fcexpert-menuiserie.fr',
     contactFromName: business.name,
-    sendClientConfirmation: false,
+    sendClientConfirmation: true,
   },
 
 
