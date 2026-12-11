@@ -16,7 +16,7 @@ export const business = {
    * Adresse publique du site, sans slash final (sitemap, URL canoniques, fiche Google).
    * À remplacer par le nom de domaine le jour où il existe.
    */
-  url: 'https://fc-menuiserie.fly.dev',
+  url: 'https://fcexpert-menuiserie.fr',
 
   /** `display` est affiché ; `e164` sert aux liens tel: (un clic sur mobile propose l'appel). */
   phone: { display: '06 86 01 43 03', e164: '+33686014303' },
