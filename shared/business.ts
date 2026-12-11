@@ -24,9 +24,8 @@ export const business = {
   /** Délai de rappel promis après une demande en ligne : ne promets que ce qui est tenable. */
   responseDelay: 'sous 48 heures ouvrées',
 
+  /** Pas d'adresse postale affichée sur le site : seulement la ville et la région. */
   address: {
-    street: '12 rue des Artisans',
-    postalCode: '33000',
     city: 'Bordeaux',
     region: 'Nouvelle-Aquitaine',
     country: 'FR',
@@ -35,21 +34,18 @@ export const business = {
 
   /** Texte affiché sur le site. */
   hours: [
-    { days: 'Lundi – dimanche', time: '7 h – 19 h' },
+    { days: 'Lundi – vendredi', time: '7 h – 18 h' },
   ],
   /** Même chose au format schema.org, pour Google. */
   openingHours: [
-    { dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'], opens: '07:00', closes: '19:00' },
+    { dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '07:00', closes: '18:00' },
   ],
 
   serviceArea: {
     /** Formulation affichée partout (« … à Bordeaux et région Aquitaine »). */
     label: 'Bordeaux et région Aquitaine',
-    towns: [
-      'Bordeaux', 'Mérignac', 'Pessac', 'Talence', 'Bègles', 'Villenave-d’Ornon',
-      'Le Bouscat', 'Bruges', 'Eysines', 'Lormont', 'Cenon', 'Floirac', 'Gradignan',
-      'Blanquefort', 'Saint-Médard-en-Jalles', 'Le Haillan', 'Artigues-près-Bordeaux',
-    ],
+    /** Pour Google (données structurées) : les zones desservies. */
+    areas: ['Bordeaux', 'Nouvelle-Aquitaine'],
   },
 
   /** Engagements affichés sur l'accueil. ⚠️ N'écris que ce qui est vrai et vérifiable. */
@@ -76,14 +72,12 @@ export const business = {
     /** Responsabilité civile professionnelle (et décennale si l'activité l'exige). */
     insurance: {
       insurer: 'Nom de l’assureur',
-      address: 'Adresse de l’assureur',
       policy: 'Contrat n° 000000',
       coverage: 'France métropolitaine',
     },
     /** Obligatoire pour vendre à des particuliers (art. L616-1 du Code de la consommation). */
     mediator: {
       name: 'Nom du médiateur de la consommation',
-      address: 'Adresse du médiateur',
       website: 'https://www.exemple-mediateur.fr',
     },
   },
@@ -92,6 +86,4 @@ export const business = {
 export const telHref = `tel:${business.phone.e164}`
 export const mailHref = `mailto:${business.email}`
 
-export const fullAddress = `${business.address.street}, ${business.address.postalCode} ${business.address.city}`
 
-export const mapsHref = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(`${business.name}, ${fullAddress}`)}`

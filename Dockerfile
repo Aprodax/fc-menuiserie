@@ -7,6 +7,8 @@ RUN npm install -g pnpm@11.23.0
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile --ignore-scripts
 COPY . .
+# Ce Dockerfile sert à l'ancien hébergement Fly.io : build en serveur Node.
+ENV NITRO_PRESET=node_server
 RUN pnpm build
 
 # --- Étape 2 : image finale, seulement le serveur autonome généré par Nuxt ---

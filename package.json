@@ -5,11 +5,12 @@
   "scripts": {
     "dev": "nuxt dev",
     "build": "nuxt build",
-    "preview": "nuxt build && nuxt preview",
+    "preview": "nuxt build && wrangler dev",
     "test": "vitest run",
     "typecheck": "nuxt typecheck",
-    "deploy": "fly deploy --remote-only",
-    "postinstall": "nuxt prepare"
+    "deploy": "nuxt build && wrangler deploy",
+    "postinstall": "nuxt prepare",
+    "communes": "node scripts/update-communes.mjs"
   },
   "dependencies": {
     "@iconify-json/lucide": "^1.2.157",
@@ -25,7 +26,8 @@
     "@types/node": "^24.19.2",
     "typescript": "^6.0.3",
     "vitest": "^5.1.1",
-    "vue-tsc": "^3.3.14"
+    "vue-tsc": "^3.3.14",
+    "wrangler": "^4.173.0"
   },
   "packageManager": "pnpm@11.23.0"
 }

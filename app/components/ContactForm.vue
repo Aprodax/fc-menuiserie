@@ -54,6 +54,16 @@ function onInput(key: ContactField) {
   if (errors[key]) validateField(key)
 }
 
+// Téléphone : on ne garde que les chiffres, et un « + » en tête pour l'indicatif (+33…).
+// Les lettres, espaces et autres signes tapés ou collés disparaissent aussitôt.
+function onPhoneInput(event: Event) {
+  const field = event.target as HTMLInputElement
+  const cleaned = field.value.replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '')
+  if (cleaned !== field.value) field.value = cleaned
+  form.phone = cleaned
+  onInput('phone')
+}
+
 const describedBy = (key: ContactField, help?: string) =>
   [help, errors[key] ? `${key}-error` : undefined].filter(Boolean).join(' ') || undefined
 
@@ -115,7 +125,7 @@ async function submit() {
       <div class="field" :class="{ 'field--error': errors.name }">
         <label for="field-name">Nom et prénom</label>
         <input
-          id="field-name" v-model="form.name" type="text" name="name" autocomplete="name" required
+          id="field-name" maxlength="80" v-model="form.name" type="text" name="name" autocomplete="name" required
           :aria-invalid="!!errors.name" :aria-describedby="describedBy('name')"
           @blur="onBlur('name')" @input="onInput('name')"
         >
@@ -127,9 +137,9 @@ async function submit() {
       <div class="field" :class="{ 'field--error': errors.phone }">
         <label for="field-phone">Téléphone</label>
         <input
-          id="field-phone" v-model="form.phone" type="tel" name="phone" inputmode="tel" autocomplete="tel" required
+          id="field-phone" maxlength="16" v-model="form.phone" type="tel" name="phone" inputmode="tel" autocomplete="tel" required
           :aria-invalid="!!errors.phone" :aria-describedby="describedBy('phone')"
-          @blur="onBlur('phone')" @input="onInput('phone')"
+          @blur="onBlur('phone')" @input="onPhoneInput"
         >
         <p v-if="errors.phone" id="phone-error" class="field__error">
           <Icon name="lucide:circle-alert" aria-hidden="true" />{{ errors.phone }}
@@ -141,7 +151,7 @@ async function submit() {
       <div class="field" :class="{ 'field--error': errors.email }">
         <label for="field-email">E-mail <span class="field__optional">(facultatif)</span></label>
         <input
-          id="field-email" v-model="form.email" type="email" name="email" inputmode="email" autocomplete="email"
+          id="field-email" maxlength="254" v-model="form.email" type="email" name="email" inputmode="email" autocomplete="email"
           :aria-invalid="!!errors.email" :aria-describedby="describedBy('email')"
           @blur="onBlur('email')" @input="onInput('email')"
         >
@@ -152,11 +162,11 @@ async function submit() {
 
       <div class="field" :class="{ 'field--error': errors.town }">
         <label for="field-town">Commune</label>
-        <input
-          id="field-town" v-model="form.town" type="text" name="town" autocomplete="address-level2" required
-          :aria-invalid="!!errors.town" :aria-describedby="describedBy('town')"
-          @blur="onBlur('town')" @input="onInput('town')"
-        >
+        <TownCombobox
+          id="field-town" v-model="form.town"
+          :invalid="!!errors.town" :describedby="describedBy('town')"
+          @blur="onBlur('town')" @select="validateField('town')" @update:model-value="onInput('town')"
+        />
         <p v-if="errors.town" id="town-error" class="field__error">
           <Icon name="lucide:circle-alert" aria-hidden="true" />{{ errors.town }}
         </p>
@@ -187,7 +197,7 @@ async function submit() {
         Ce qui ne fonctionne plus, depuis quand, la marque si vous la connaissez. Quelques lignes suffisent.
       </p>
       <textarea
-        id="field-message" v-model="form.message" name="message" rows="6" required
+        id="field-message" maxlength="3000" v-model="form.message" name="message" rows="6" required
         :aria-invalid="!!errors.message" :aria-describedby="describedBy('message', 'message-help')"
         @blur="onBlur('message')" @input="onInput('message')"
       />
@@ -232,7 +242,7 @@ async function submit() {
 .field__optional { font-weight: 400; color: var(--c-ink-2); }
 .field__help { margin-top: -4px; font-size: var(--fs-small); color: var(--c-ink-2); }
 
-.field input,
+.field :deep(input),
 .field select,
 .field textarea {
   width: 100%;
@@ -246,8 +256,8 @@ async function submit() {
   transition: border-color var(--t-fast), box-shadow var(--t-fast);
 }
 .field textarea { min-height: 160px; resize: vertical; }
-.field input:hover, .field select:hover, .field textarea:hover { border-color: var(--c-ink-2); }
-.field input:focus-visible, .field select:focus-visible, .field textarea:focus-visible {
+.field :deep(input):hover, .field select:hover, .field textarea:hover { border-color: var(--c-ink-2); }
+.field :deep(input):focus-visible, .field select:focus-visible, .field textarea:focus-visible {
   outline: none;
   border-color: var(--c-ink);
   box-shadow: 0 0 0 3px rgb(56 62 66 / 0.25);

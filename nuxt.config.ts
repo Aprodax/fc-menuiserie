@@ -1,5 +1,8 @@
 import { business } from './shared/business'
 
+const preset = process.env.NITRO_PRESET || 'cloudflare_module'
+const onCloudflare = preset.startsWith('cloudflare')
+
 if (business.draft) {
   console.warn('\n⚠️  shared/business.ts : draft = true → le site est marqué « noindex » (invisible pour Google).\n')
 }
@@ -50,14 +53,12 @@ export default defineNuxtConfig({
       'telephone': business.phone.e164,
       'email': business.email,
       'address': {
-        streetAddress: business.address.street,
-        postalCode: business.address.postalCode,
         addressLocality: business.address.city,
         addressRegion: business.address.region,
         addressCountry: business.address.country,
       },
       'geo': business.geo,
-      'areaServed': business.serviceArea.towns,
+      'areaServed': business.serviceArea.areas,
       'openingHoursSpecification': business.openingHours,
     },
   },
@@ -80,32 +81,71 @@ export default defineNuxtConfig({
     clientBundle: { scan: true },
   },
 
-  /** Variables privées, surchargées par NUXT_RESEND_API_KEY, NUXT_CONTACT_TO, NUXT_CONTACT_FROM. */
+  /**
+   * Envoi des e-mails par l'API Brevo (secrets Cloudflare, jamais dans le code) :
+   * - NUXT_BREVO_API_KEY : clé API Brevo (obligatoire) ;
+   * - NUXT_CONTACT_TO : qui reçoit les demandes (par défaut l'e-mail de business.ts) ;
+   * - NUXT_CONTACT_FROM_EMAIL / NUXT_CONTACT_FROM_NAME : expéditeur, vérifié dans Brevo ;
+   * - NUXT_SEND_CLIENT_CONFIRMATION=true : envoyer l'accusé de réception au client. À activer
+   *   une fois le nom de domaine validé dans Brevo : depuis une adresse Gmail, ces e-mails
+   *   finiraient le plus souvent dans les spams.
+   */
   runtimeConfig: {
-    resendApiKey: '',
+    brevoApiKey: '',
     contactTo: business.email,
-    // Expéditeur de test de Resend : il n'écrit qu'à l'adresse du compte Resend, ce qui suffit
-    // tant que le compte est créé avec l'e-mail de l'entreprise. À remplacer par une adresse
-    // du nom de domaine une fois celui-ci vérifié chez Resend.
-    contactFrom: 'Site web <onboarding@resend.dev>',
+    contactFromEmail: business.email,
+    contactFromName: business.name,
+    sendClientConfirmation: false,
   },
+
+
 
   // Anciennes adresses (avant le passage au dépannage) : on renvoie vers les réparations.
   routeRules: {
+    // En-têtes de sécurité, en production seulement (le serveur de dev a besoin d'outils
+    // que ces règles bloqueraient). Le site ne charge rien d'extérieur : tout vient de lui.
+    ...(process.env.NODE_ENV === 'production'
+      ? {
+          '/**': {
+            headers: {
+              'Content-Security-Policy': [
+                "default-src 'self'",
+                "script-src 'self' 'unsafe-inline'",
+                "style-src 'self' 'unsafe-inline'",
+                "img-src 'self' data:",
+                "font-src 'self'",
+                "connect-src 'self'",
+                "object-src 'none'",
+                "base-uri 'self'",
+                "form-action 'self'",
+                "frame-ancestors 'none'",
+              ].join('; '),
+              'Strict-Transport-Security': 'max-age=31536000',
+              'X-Content-Type-Options': 'nosniff',
+              'X-Frame-Options': 'DENY',
+              'Referrer-Policy': 'strict-origin-when-cross-origin',
+              'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=()',
+            },
+          },
+        }
+      : {}),
     '/prestations': { redirect: { to: '/reparations', statusCode: 301 } },
     '/prestations/**': { redirect: { to: '/reparations', statusCode: 301 } },
   },
 
   nitro: {
-    // Serveur Node (image Docker sur Fly.io). Toutes les pages sont générées au build :
-    // le serveur ne fait que les servir et exécuter /api/contact.
-    preset: 'node_server',
-    // Fichiers pré-compressés (Brotli + gzip) au build : le serveur Node ne compresse pas
-    // à la volée et le proxy de Fly non plus.
-    compressPublicAssets: { gzip: true, brotli: true },
+    // Cloudflare Workers (gratuit) : les pages, générées au build, sont servies directement
+    // par le réseau de Cloudflare ; le worker n'exécute que /api/contact et les pages 404.
+    // L'ancien serveur Node (Fly.io, Dockerfile) se construit avec NITRO_PRESET=node_server.
+    preset,
+    // Cloudflare compresse lui-même ; le serveur Node, non.
+    compressPublicAssets: onCloudflare ? false : { gzip: true, brotli: true },
     prerender: {
       crawlLinks: true,
       routes: ['/', '/sitemap.xml', '/robots.txt'],
+      // Sur Cloudflare : /reparations → reparations.html (et non reparations/index.html),
+      // sinon Cloudflare redirige /reparations vers /reparations/.
+      autoSubfolderIndex: !onCloudflare,
     },
   },
 })

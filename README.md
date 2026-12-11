@@ -27,7 +27,8 @@ shared/                  données et règles communes au navigateur et au serveu
   contact.ts             validation du formulaire (zod) + mise en forme de l'e-mail
 server/
   api/contact.post.ts    route : pot de miel, limite de débit, validation, envoi
-  utils/mailer.ts        adaptateur d'envoi (Resend) : seul fichier qui connaît le fournisseur
+  utils/mailer.ts        envoi par l'API Brevo : seul fichier qui sait comment partent les e-mails
+  utils/contact-mails.ts e-mail à l'entreprise + accusé de réception au client (HTML échappé)
   utils/rate-limit.ts    limiteur en mémoire (5 demandes / 10 min / IP)
 app/
   pages/                 index, reparations/, reparations/[slug], contact, mentions-legales
@@ -54,26 +55,30 @@ Principes : le contenu vit dans `shared/` (données typées, pas dans les compos
 
 ## Formulaire de contact
 
-`POST /api/contact` : pot de miel, limite de débit par IP, validation zod (`shared/contact.ts`), puis envoi d'un e-mail texte via Resend (`reply_to` = le client s'il a laissé son e-mail).
+`POST /api/contact` : JSON du site uniquement (origine vérifiée, 16 Ko max), pot de miel, limite de débit par IP, validation zod (`shared/contact.ts`), commune vérifiée dans la liste officielle de l'Aquitaine (`shared/data/communes-aquitaine.json`, régénérée par `pnpm communes`), puis deux e-mails via l'API **Brevo** (`server/utils/mailer.ts`, société française, données en Europe) :
 
-Variables (secrets Fly) :
+1. **à l'entreprise** (`NUXT_CONTACT_TO`, par défaut l'e-mail de `business.ts`) : toute la demande ; « Répondre » écrit au client ;
+2. **au client**, s'il a donné son e-mail : accusé de réception (`server/utils/contact-mails.ts`), sans reprendre son message libre pour que le formulaire ne puisse pas servir à envoyer du spam. **Désactivé tant que le domaine n'est pas validé dans Brevo** (`NUXT_SEND_CLIENT_CONFIRMATION=true` ensuite) : envoyés depuis une adresse Gmail, ces e-mails finiraient en spam.
 
-| Variable | Rôle |
+| Secret Cloudflare | Rôle |
 |---|---|
-| `NUXT_RESEND_API_KEY` | obligatoire pour envoyer |
-| `NUXT_CONTACT_TO` | adresse qui reçoit les demandes (par défaut l'e-mail de `business.ts`) |
-| `NUXT_CONTACT_FROM` | expéditeur ; par défaut `onboarding@resend.dev` |
+| `NUXT_BREVO_API_KEY` | clé API Brevo (obligatoire) |
+| `NUXT_CONTACT_FROM_EMAIL` | expéditeur vérifié dans Brevo (par défaut l'e-mail de `business.ts`) |
+| `NUXT_SEND_CLIENT_CONFIRMATION` | `true` une fois le domaine validé |
+| `NUXT_CONTACT_TO` | facultatif : autre adresse de réception |
 
-Sans nom de domaine : créer le compte Resend **avec l'adresse qui reçoit les demandes** (l'expéditeur de test n'écrit qu'au titulaire du compte). Avec un domaine : le vérifier chez Resend et mettre `NUXT_CONTACT_FROM=Site web <formulaire@domaine.fr>`. En local sans clé, le message s'affiche dans le terminal.
+En local sans clé, les deux e-mails sont écrits dans `.data/mails/` (HTML + texte).
 
-## Déploiement (Fly.io)
+## Déploiement (Cloudflare Workers, gratuit)
 
 ```bash
-fly secrets set NUXT_RESEND_API_KEY=re_xxx NUXT_CONTACT_TO=adresse@entreprise.fr
-pnpm run deploy
+npx wrangler login                          # une fois
+npx wrangler secret put NUXT_BREVO_API_KEY  # une fois
+pnpm run deploy                             # build + wrangler deploy
+pnpm run preview                            # build + test local dans le runtime Workers
 ```
 
-L'image est construite chez Fly (Dockerfile multi-étapes : build Nuxt, puis image finale avec le seul `.output/`, utilisateur non root). Région Paris, une machine de 256 Mo qui se met en veille sans visiteur. Domaine personnalisé : `fly certs add www.domaine.fr`, puis les enregistrements DNS indiqués, puis la nouvelle URL dans `business.url`.
+Les pages pré-générées sont servies par le réseau de Cloudflare ; le worker n'exécute que `/api/contact` et les 404. Les en-têtes de sécurité sont écrits dans `.output/public/_headers` au build. L'ancien hébergement Fly.io (`Dockerfile`, `fly.toml`) reste utilisable avec `NITRO_PRESET=node_server` jusqu'à son arrêt.
 
 ## Design
 

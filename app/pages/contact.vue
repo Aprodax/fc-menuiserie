@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { business, fullAddress, mailHref, mapsHref, telHref } from '#shared/business'
+import { business, mailHref, telHref } from '#shared/business'
 
 useSeoMeta({
   title: `Contact et demande d’intervention · ${business.address.city}`,
@@ -33,16 +33,7 @@ useSeoMeta({
         <ContactForm />
       </section>
 
-      <aside class="contact__details" aria-label="Adresse et horaires">
-        <div class="detail">
-          <h2 class="contact__label">Adresse</h2>
-          <p>{{ business.legal.legalName }}<br>{{ business.address.street }}<br>{{ business.address.postalCode }} {{ business.address.city }}</p>
-          <a :href="mapsHref" target="_blank" rel="noopener" class="link-arrow">
-            <span>Itinéraire</span>
-            <Icon name="lucide:arrow-up-right" aria-hidden="true" />
-            <span class="visually-hidden">vers {{ fullAddress }} (nouvel onglet)</span>
-          </a>
-        </div>
+      <aside class="contact__details" aria-label="Horaires et zone d’intervention">
         <div class="detail">
           <h2 class="contact__label">Horaires</h2>
           <dl class="hours">
@@ -55,7 +46,7 @@ useSeoMeta({
         <div class="detail">
           <h2 class="contact__label">Zone d’intervention</h2>
           <p class="muted">
-            {{ business.serviceArea.label }} : {{ business.serviceArea.towns.join(', ') }}…
+            {{ business.serviceArea.label }}
           </p>
         </div>
       </aside>

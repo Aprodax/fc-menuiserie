@@ -1,0 +1,19 @@
+// Cloudflare Workers (offre gratuite : 100 000 requêtes par jour).
+// Les pages pré-générées sont servies par le CDN ; seul /api/contact (et les 404) exécute le worker.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "fc-menuiserie",
+  "main": "./.output/server/index.mjs",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./.output/public",
+    "binding": "ASSETS"
+  },
+  "observability": { "enabled": true }
+  // Secrets à définir une fois (jamais dans ce fichier) :
+  //   npx wrangler secret put NUXT_BREVO_API_KEY
+  // Une fois le domaine validé dans Brevo :
+  //   npx wrangler secret put NUXT_CONTACT_FROM_EMAIL   (ex. contact@fc-menuiserie.fr)
+  //   npx wrangler secret put NUXT_SEND_CLIENT_CONFIRMATION   (valeur : true)
+}

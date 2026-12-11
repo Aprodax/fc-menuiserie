@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { business, fullAddress, mailHref, telHref } from '#shared/business'
+import { business, mailHref, telHref } from '#shared/business'
 
 const { legal } = business
 
@@ -40,7 +40,6 @@ const toc = [
           <h2>Éditeur du site</h2>
           <dl>
             <div><dt>Raison sociale</dt><dd>{{ legal.legalName }} ({{ legal.form }} au capital de {{ legal.capital }})</dd></div>
-            <div><dt>Siège social</dt><dd>{{ fullAddress }}</dd></div>
             <div><dt>SIRET</dt><dd class="tabular">{{ legal.siret }}</dd></div>
             <div><dt>Immatriculation</dt><dd>{{ legal.rcs }}</dd></div>
             <div><dt>TVA intracommunautaire</dt><dd class="tabular">{{ legal.vat }}</dd></div>
@@ -61,7 +60,7 @@ const toc = [
         <section id="assurance">
           <h2>Assurance professionnelle</h2>
           <p>
-            Assureur : {{ legal.insurance.insurer }}, {{ legal.insurance.address }}.
+            Assureur : {{ legal.insurance.insurer }}.
             {{ legal.insurance.policy }}. Couverture géographique : {{ legal.insurance.coverage }}.
           </p>
         </section>
@@ -71,7 +70,7 @@ const toc = [
           <p>
             En cas de litige, et après une réclamation écrite restée sans réponse satisfaisante,
             vous pouvez recourir gratuitement au médiateur de la consommation :
-            {{ legal.mediator.name }}, {{ legal.mediator.address }},
+            {{ legal.mediator.name }},
             <a :href="legal.mediator.website" rel="noopener">{{ legal.mediator.website.replace(/^https?:\/\//, '') }}</a>.
           </p>
         </section>
@@ -92,11 +91,11 @@ const toc = [
             votre message et, si vous la donnez, votre adresse e-mail.
           </p>
           <dl>
-            <div><dt>Responsable du traitement</dt><dd>{{ legal.legalName }}, {{ fullAddress }}</dd></div>
+            <div><dt>Responsable du traitement</dt><dd>{{ legal.legalName }}</dd></div>
             <div><dt>Finalité</dt><dd>Répondre à votre demande d’intervention et, le cas échéant, établir un devis.</dd></div>
             <div><dt>Base légale</dt><dd>Mesures précontractuelles prises à votre demande (article 6.1.b du RGPD).</dd></div>
             <div><dt>Destinataires</dt><dd>{{ business.name }} uniquement. Vos données ne sont ni vendues ni utilisées à des fins publicitaires.</dd></div>
-            <div><dt>Sous-traitants techniques</dt><dd>Cloudflare (hébergement du site) et Resend (acheminement de l’e-mail), qui peuvent traiter les données aux États-Unis dans le cadre du Data Privacy Framework UE–États-Unis.</dd></div>
+            <div><dt>Sous-traitants techniques</dt><dd>Brevo (Sendinblue SAS, France : acheminement des e-mails, données hébergées dans l’Union européenne), Cloudflare (hébergement du site) et Google (messagerie Gmail de l’entreprise, qui reçoit les demandes). Ces deux derniers peuvent traiter des données aux États-Unis dans le cadre du Data Privacy Framework UE–États-Unis.</dd></div>
             <div><dt>Durée de conservation</dt><dd>Trois ans à compter de notre dernier échange si aucun contrat n’est conclu ; durée légale de conservation des documents commerciaux sinon.</dd></div>
           </dl>
           <p>

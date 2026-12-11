@@ -31,7 +31,7 @@ useSchemaOrg([
     'description': service.intro,
     'serviceType': service.keyword,
     'provider': { '@id': `${business.url}/#identity` },
-    'areaServed': business.serviceArea.towns,
+    'areaServed': business.serviceArea.areas,
   },
 ])
 </script>

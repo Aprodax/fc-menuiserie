@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { business, fullAddress, mailHref, mapsHref, telHref } from '#shared/business'
+import { business, mailHref, telHref } from '#shared/business'
 
 const year = new Date().getFullYear()
 </script>
@@ -19,11 +19,6 @@ const year = new Date().getFullYear()
         <ul role="list" class="site-footer__list">
           <li><a :href="telHref" class="tabular">{{ business.phone.display }}</a></li>
           <li><a :href="mailHref">{{ business.email }}</a></li>
-          <li>
-            <a :href="mapsHref" target="_blank" rel="noopener">
-              {{ fullAddress }}<span class="visually-hidden"> (itinéraire, nouvel onglet)</span>
-            </a>
-          </li>
         </ul>
       </div>
 

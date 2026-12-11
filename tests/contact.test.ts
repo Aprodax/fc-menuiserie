@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { contactSchema, formatContactEmail, type ContactInput } from '../shared/contact'
+import { contactSchema, type ContactInput } from '../shared/contact'
 
 const valid: ContactInput = {
   name: 'Jeanne Martin',
@@ -46,18 +46,47 @@ describe('contactSchema', () => {
   })
 })
 
-describe('formatContactEmail', () => {
-  it('met le sujet sur une seule ligne, même si la commune contient un retour à la ligne', () => {
-    const mail = formatContactEmail(contactSchema.parse({ ...valid, town: 'Bordeaux\nCaudéran' }))
-    expect(mail.subject).toBe('Demande d’intervention · Volets roulants · Bordeaux Caudéran')
+describe('contactSchema : saisies refusées', () => {
+  it.each([
+    'Bordeaux; DROP TABLE clients',
+    '<script>alert(1)</script>',
+    '33000',
+    'Bordeaux 33',
+    'http://spam.example',
+    'B',
+    'Bordeaux-',
+  ])('refuse la commune « %s »', (town) => {
+    expect(errorsOf({ ...valid, town }).town).toBeDefined()
   })
 
-  it('présente le téléphone lisiblement et ne répond au client que s’il a laissé un e-mail', () => {
-    const withoutEmail = formatContactEmail(contactSchema.parse(valid))
-    expect(withoutEmail.text).toContain('Téléphone : 06 12 34 56 78')
-    expect(withoutEmail.replyTo).toBeUndefined()
+  it.each(['Bordeaux', 'Saint-Médard-en-Jalles', 'L’Isle-d’Espagnac', "L'Isle-d'Espagnac", 'Le  Bouscat'])('accepte la commune « %s »', (town) => {
+    expect(errorsOf({ ...valid, town }).town).toBeUndefined()
+  })
 
-    const withEmail = formatContactEmail(contactSchema.parse({ ...valid, email: 'jeanne@exemple.fr' }))
-    expect(withEmail.replyTo).toBe('jeanne@exemple.fr')
+  it('ramène les espaces multiples à un seul', () => {
+    expect(contactSchema.parse({ ...valid, town: '  Le   Bouscat ' }).town).toBe('Le Bouscat')
+  })
+
+  it.each(["Robert'); DROP TABLE--", '<b>Jean</b>', 'Jean 2', 'J'])('refuse le nom « %s »', (name) => {
+    expect(errorsOf({ ...valid, name }).name).toBeDefined()
+  })
+
+  it.each(['Jean-Pierre O’Neil', 'Marie-Hélène', 'Dr. Martin'])('accepte le nom « %s »', (name) => {
+    expect(errorsOf({ ...valid, name }).name).toBeUndefined()
+  })
+
+  it('refuse un message avec trop de liens ou des caractères invisibles', () => {
+    expect(errorsOf({ ...valid, message: 'Voir http://a.fr http://b.fr www.c.fr' }).message).toMatch(/liens/)
+    expect(errorsOf({ ...valid, message: 'Volet bloqué\u0000 depuis hier' }).message).toMatch(/non autorisés/)
+  })
+
+  it('refuse un numéro démesuré', () => {
+    expect(errorsOf({ ...valid, phone: '0'.repeat(40) }).phone).toBeDefined()
+  })
+})
+
+describe('contactSchema : téléphone', () => {
+  it.each(['06 1 2 3 4 abcd', '06ab345678', '+33 6 12 34 56 7x', '06+12345678'])('refuse « %s »', (phone) => {
+    expect(errorsOf({ ...valid, phone }).phone).toBeDefined()
   })
 })
