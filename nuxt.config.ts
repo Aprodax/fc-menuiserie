@@ -1,8 +1,5 @@
 import { business } from './shared/business'
 
-const preset = process.env.NITRO_PRESET || 'cloudflare_module'
-const onCloudflare = preset.startsWith('cloudflare')
-
 if (business.draft) {
   console.warn('\n⚠️  shared/business.ts : draft = true → le site est marqué « noindex » (invisible pour Google).\n')
 }
@@ -136,16 +133,13 @@ export default defineNuxtConfig({
   nitro: {
     // Cloudflare Workers (gratuit) : les pages, générées au build, sont servies directement
     // par le réseau de Cloudflare ; le worker n'exécute que /api/contact et les pages 404.
-    // L'ancien serveur Node (Fly.io, Dockerfile) se construit avec NITRO_PRESET=node_server.
-    preset,
-    // Cloudflare compresse lui-même ; le serveur Node, non.
-    compressPublicAssets: onCloudflare ? false : { gzip: true, brotli: true },
+    preset: 'cloudflare_module',
     prerender: {
       crawlLinks: true,
       routes: ['/', '/sitemap.xml', '/robots.txt'],
-      // Sur Cloudflare : /reparations → reparations.html (et non reparations/index.html),
+      // /reparations → reparations.html (et non reparations/index.html),
       // sinon Cloudflare redirige /reparations vers /reparations/.
-      autoSubfolderIndex: !onCloudflare,
+      autoSubfolderIndex: false,
     },
   },
 })

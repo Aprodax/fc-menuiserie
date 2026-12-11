@@ -1,7 +1,7 @@
 /**
- * Limiteur en mémoire, suffisant pour une seule machine (Fly.io) : il protège
- * le quota d'e-mails contre un robot qui viderait le formulaire en boucle.
- * Remis à zéro à chaque redémarrage, ce qui est acceptable ici.
+ * Limiteur en mémoire, propre à chaque instance du worker Cloudflare : il freine
+ * un robot qui viderait le formulaire en boucle et protège le quota d'e-mails.
+ * Approximatif (plusieurs instances, remis à zéro au recyclage), ce qui suffit ici.
  */
 const hits = new Map<string, number[]>()
 

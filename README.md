@@ -1,15 +1,15 @@
 # Site vitrine — dépannage de menuiseries aluminium
 
-Nuxt 4 (Vue 3 + TypeScript), pages pré-générées en HTML pour le référencement, servies par un serveur Node sur Fly.io.
+Nuxt 4 (Vue 3 + TypeScript), pages pré-générées en HTML pour le référencement, servies par Cloudflare Workers sur https://fcexpert-menuiserie.fr.
 
 ```bash
 pnpm install
 pnpm dev         # http://localhost:3000
 pnpm test        # tests unitaires (validation du formulaire, e-mail)
 pnpm typecheck
-pnpm build       # génère .output/ (serveur Node autonome)
-pnpm preview     # build + serveur de production en local
-pnpm run deploy  # = fly deploy --remote-only
+pnpm build       # génère .output/ (worker Cloudflare + pages)
+pnpm preview     # build + test local dans le runtime Workers
+pnpm run deploy  # build + wrangler deploy
 ```
 
 ## À remplir avant la mise en ligne
@@ -38,7 +38,7 @@ app/
   plugins/               focus sur le titre après chaque navigation (lecteurs d'écran)
   assets/css/main.css    jetons de design (couleurs, typo, espacements), verre, boutons
 tests/                   tests unitaires (Vitest)
-Dockerfile, fly.toml     image et configuration Fly.io
+wrangler.jsonc           configuration Cloudflare Workers (domaine, secrets)
 ```
 
 Principes : le contenu vit dans `shared/` (données typées, pas dans les composants) ; la validation est écrite une fois et appliquée des deux côtés ; la route serveur orchestre, les détails (fournisseur d'e-mail, limite de débit) sont dans `server/utils`.
@@ -49,7 +49,6 @@ Principes : le contenu vit dans `shared/` (données typées, pas dans les compos
 - Titre et description par page, avec la recherche visée et la ville (« Réparation de baie coulissante à Bordeaux »…).
 - Données structurées : `LocalBusiness`, `Service` par réparation, fil d'Ariane.
 - `sitemap.xml`, `robots.txt`, URL canoniques, Open Graph. Anciennes URL `/prestations/*` redirigées (301) vers `/reparations`.
-- Fichiers pré-compressés (Brotli + gzip) : le serveur Node et le proxy Fly ne compressent pas à la volée.
 
 À faire une fois en ligne : fiche **Google Business Profile**, **Google Search Console** avec le sitemap.
 
@@ -78,7 +77,7 @@ pnpm run deploy                             # build + wrangler deploy
 pnpm run preview                            # build + test local dans le runtime Workers
 ```
 
-Les pages pré-générées sont servies par le réseau de Cloudflare ; le worker n'exécute que `/api/contact` et les 404. Les en-têtes de sécurité sont écrits dans `.output/public/_headers` au build. L'ancien hébergement Fly.io (`Dockerfile`, `fly.toml`) reste utilisable avec `NITRO_PRESET=node_server` jusqu'à son arrêt.
+Les pages pré-générées sont servies par le réseau de Cloudflare ; le worker n'exécute que `/api/contact` et les 404. Les en-têtes de sécurité sont écrits dans `.output/public/_headers` au build.
 
 ## Design
 
